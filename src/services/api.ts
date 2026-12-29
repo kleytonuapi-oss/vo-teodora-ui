@@ -9,8 +9,56 @@ export type Produto = {
   fotoUrl: string | null
 }
 
-export async function listarProdutos(): Promise<Produto[]> {
-  const resposta = await fetch(`${API_URL}/produtos`)
-  if (!resposta.ok) throw new Error('Não foi possível carregar os produtos')
-  return resposta.json()
+export type Sessao = {
+  token: string
+  usuario: { id: number; nome: string; perfil: 'CLIENTE' | 'ARTESAO' }
 }
+
+export type Cadastro = {
+  nome: string
+  cpf: string
+  email: string
+  telefone: string
+  endereco: string
+  senha: string
+}
+
+export type Perfil = Omit<Cadastro, 'cpf' | 'senha'>
+
+export class ErroApi extends Error {
+  status: number
+
+  constructor(status: number, mensagem: string) {
+    super(mensagem)
+    this.status = status
+  }
+}
+
+async function requisitar<T>(rota: string, opcoes: { corpo?: unknown; token?: string } = {}) {
+  const headers: Record<string, string> = {}
+  if (opcoes.corpo) headers['Content-Type'] = 'application/json'
+  if (opcoes.token) headers.Authorization = `Bearer ${opcoes.token}`
+
+  let resposta: Response
+  try {
+    resposta = await fetch(`${API_URL}${rota}`, {
+      method: opcoes.corpo ? 'POST' : 'GET',
+      headers,
+      body: opcoes.corpo ? JSON.stringify(opcoes.corpo) : undefined,
+    })
+  } catch {
+    throw new ErroApi(0, 'Sem conexão com o servidor. Tente novamente.')
+  }
+
+  const dados = await resposta.json().catch(() => null)
+  if (!resposta.ok) {
+    throw new ErroApi(resposta.status, dados?.erro ?? 'Algo deu errado. Tente novamente.')
+  }
+  return dados as T
+}
+
+export const listarProdutos = () => requisitar<Produto[]>('/produtos')
+export const cadastrar = (corpo: Cadastro) => requisitar<Sessao>('/clientes', { corpo })
+export const entrar = (corpo: { email: string; senha: string }) =>
+  requisitar<Sessao>('/login', { corpo })
+export const buscarPerfil = (token: string) => requisitar<Perfil>('/perfil', { token })

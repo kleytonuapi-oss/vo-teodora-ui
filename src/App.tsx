@@ -1,38 +1,29 @@
-import { useEffect, useState } from 'react'
-import { listarProdutos, type Produto } from './services/api'
-
-const moeda = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' })
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import AuthProvider from './auth/AuthProvider'
+import Cabecalho from './components/Cabecalho'
+import RotaProtegida from './components/RotaProtegida'
+import Cadastro from './pages/Cadastro'
+import Catalogo from './pages/Catalogo'
+import Conta from './pages/Conta'
+import Entrar from './pages/Entrar'
 
 export default function App() {
-  const [produtos, setProdutos] = useState<Produto[] | null>(null)
-  const [erro, setErro] = useState(false)
-
-  useEffect(() => {
-    listarProdutos()
-      .then(setProdutos)
-      .catch(() => setErro(true))
-  }, [])
-
   return (
-    <main>
-      <h1>Produtos Vó Teodora</h1>
-      <p>Produtos artesanais de caju de São João da Serra - PI</p>
-
-      {erro && <p role="alert">Não foi possível carregar os produtos. Tente novamente.</p>}
-      {!erro && !produtos && <p>Carregando produtos...</p>}
-      {produtos?.length === 0 && <p>Nenhum produto cadastrado.</p>}
-
-      <ul className="catalogo">
-        {produtos?.map((produto) => (
-          <li key={produto.id}>
-            {produto.fotoUrl && <img src={produto.fotoUrl} alt={produto.nome} />}
-            <h2>{produto.nome}</h2>
-            <p>{produto.descricao}</p>
-            <strong>{moeda.format(Number(produto.preco))}</strong>
-            {produto.qtdEstoque === 0 && <p>Esgotado</p>}
-          </li>
-        ))}
-      </ul>
-    </main>
+    <AuthProvider>
+      <BrowserRouter>
+        <Cabecalho />
+        <main>
+          <Routes>
+            <Route path="/" element={<Catalogo />} />
+            <Route path="/entrar" element={<Entrar />} />
+            <Route path="/cadastro" element={<Cadastro />} />
+            <Route element={<RotaProtegida />}>
+              <Route path="/conta" element={<Conta />} />
+            </Route>
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </main>
+      </BrowserRouter>
+    </AuthProvider>
   )
 }

@@ -34,3 +34,77 @@ main {
   aspect-ratio: 4 / 3;
   object-fit: cover;
 }
+
+a {
+  color: #8a3b12;
+}
+
+button {
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 8px;
+  font: inherit;
+  color: #fff;
+  background: #8a3b12;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+[role='alert'] {
+  color: #a11212;
+}
+
+.cabecalho,
+.cabecalho nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+}
+
+.cabecalho {
+  justify-content: space-between;
+  padding: 16px;
+  border-bottom: 1px solid #ddd3ca;
+}
+
+.marca {
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.formulario {
+  display: grid;
+  gap: 16px;
+  max-width: 420px;
+  margin: 0 auto;
+}
+
+.formulario p {
+  margin: 0;
+}
+
+.campo {
+  display: grid;
+  gap: 4px;
+}
+
+.campo input {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #8c7d72;
+  border-radius: 8px;
+  font: inherit;
+}
+
+dt {
+  font-weight: 700;
+}
+
+dd {
+  margin: 0 0 12px;
+}
