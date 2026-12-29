@@ -46,7 +46,7 @@ export default function Finalizar() {
         bairroId: Number(bairro),
         itens: linhas.map(({ produto, quantidade }) => ({ produtoId: produto.id, quantidade })),
       })
-      await navegar('/pedidos', { replace: true, state: { pedidoFeito: pedido.id } })
+      await navegar(pedido.podePagar ? `/pedidos/${pedido.id}/pagamento` : '/pedidos', { replace: true, state: { pedidoFeito: pedido.id } })
       esvaziar()
     } catch (falha) {
       if (falha instanceof ErroApi && falha.status === 401) sair()

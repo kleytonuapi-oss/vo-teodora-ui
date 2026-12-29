@@ -30,6 +30,10 @@ export default function PainelRelatorio() {
           <dd>{formatarPreco(relatorio.totalVendido)}</dd>
         </div>
         <div>
+          <dt>Total pago por Pix</dt>
+          <dd>{formatarPreco(relatorio.totalPago)}</dd>
+        </div>
+        <div>
           <dt>Pedidos recebidos</dt>
           <dd>{relatorio.pedidos}</dd>
         </div>

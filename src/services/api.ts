@@ -22,16 +22,24 @@ export type Pedido = {
   id: number
   dataPedido: string
   status: Situacao
+  pagoEm: string | null
   valorTotal: string
   enderecoEntrega: string
   bairroEntrega: string | null
   itens: { id: number; quantidade: number; precoUnitario: string; produto: { nome: string } }[]
 }
 
+export type PedidoDoCliente = Pedido & { podePagar: boolean }
+
+export type Pagamento =
+  | { pago: true; valorTotal: string }
+  | { pago: false; valorTotal: string; qrCode: string; copiaECola: string }
+
 export type PedidoDaLoja = Pedido & { cliente: { nome: string; telefone: string } }
 
 export type Relatorio = {
   totalVendido: string
+  totalPago: string
   pedidos: number
   porSituacao: Record<Situacao, number>
   maisVendidos: { produtoId: number; nome: string; quantidade: number }[]
@@ -106,8 +114,13 @@ export const criarBairro = (token: string, nome: string) =>
 export const excluirBairro = (token: string, id: number) =>
   requisitar<null>(`/bairros/${id}`, { metodo: 'DELETE', token })
 export const criarPedido = (token: string, corpo: NovoPedido) =>
-  requisitar<Pedido>('/pedidos', { token, corpo })
-export const listarPedidos = (token: string) => requisitar<Pedido[]>('/pedidos', { token })
+  requisitar<PedidoDoCliente>('/pedidos', { token, corpo })
+export const listarPedidos = (token: string) =>
+  requisitar<PedidoDoCliente[]>('/pedidos', { token })
+export const gerarPagamento = (token: string, id: number) =>
+  requisitar<Pagamento>(`/pedidos/${id}/pagamento`, { metodo: 'POST', token })
+export const consultarPagamento = (token: string, id: number) =>
+  requisitar<{ pago: boolean }>(`/pedidos/${id}/pagamento`, { token })
 export const listarPedidosDaLoja = (token: string) =>
   requisitar<PedidoDaLoja[]>('/painel/pedidos', { token })
 export const alterarSituacao = (token: string, id: number, status: Situacao) =>

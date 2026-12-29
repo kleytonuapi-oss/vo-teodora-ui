@@ -79,6 +79,7 @@ export default function PainelPedidos() {
             <div>
               <strong>Pedido nº {pedido.id}</strong>
               <Etiqueta situacao={pedido.status} />
+              {pedido.pagoEm && <span className="etiqueta entregue">Pago</span>}
               <p>
                 {formatarData(pedido.dataPedido)} · {formatarPreco(pedido.valorTotal)}
               </p>

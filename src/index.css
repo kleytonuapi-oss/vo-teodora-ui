@@ -593,6 +593,23 @@ dd {
   line-height: 1.75rem;
 }
 
+/* Pagamento */
+
+.pagamento {
+  display: grid;
+  gap: 16px;
+  max-width: 480px;
+  margin: 0 auto;
+}
+
+.pagamento > * {
+  margin: 0;
+}
+
+.qr-code {
+  justify-self: center;
+}
+
 /* Rodapé */
 
 .rodape {

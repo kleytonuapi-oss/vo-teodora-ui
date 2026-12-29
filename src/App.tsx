@@ -11,6 +11,7 @@ import Conta from './pages/Conta'
 import Entrar from './pages/Entrar'
 import Finalizar from './pages/Finalizar'
 import NaoEncontrada from './pages/NaoEncontrada'
+import Pagamento from './pages/Pagamento'
 import Painel from './pages/Painel'
 import PainelEntrega from './pages/PainelEntrega'
 import PainelPedidos from './pages/PainelPedidos'
@@ -38,6 +39,7 @@ export default function App() {
                 <Route path="/conta" element={<Conta />} />
                 <Route path="/finalizar" element={<Finalizar />} />
                 <Route path="/pedidos" element={<Pedidos />} />
+                <Route path="/pedidos/:id/pagamento" element={<Pagamento />} />
               </Route>
               <Route element={<RotaProtegida perfil="ARTESAO" />}>
                 <Route path="/painel" element={<Painel />} />
