@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { useAuth } from '../auth/contexto'
+import AvisarPorWhatsapp from '../components/AvisarPorWhatsapp'
 import Etiqueta from '../components/Etiqueta'
 import ItensPedido from '../components/ItensPedido'
 import { ErroApi, listarPedidos, type PedidoDoCliente } from '../services/api'
@@ -65,6 +66,7 @@ export default function Pedidos() {
                   Pagar com Pix
                 </Link>
               )}
+              {pedido.status !== 'ENTREGUE' && <AvisarPorWhatsapp pedido={pedido} />}
             </div>
           </li>
         ))}

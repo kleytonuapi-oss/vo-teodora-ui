@@ -13,6 +13,13 @@ import { formatarData, formatarPreco, SITUACOES } from '../services/formatos'
 
 const INTERVALO = 30_000
 
+// Próximo passo de cada pedido, com um toque.
+const PROXIMA = {
+  PENDENTE: { status: 'EM_PRODUCAO', texto: 'Iniciar produção' },
+  EM_PRODUCAO: { status: 'ENTREGUE', texto: 'Marcar como entregue' },
+  ENTREGUE: null,
+} as const
+
 export default function PainelPedidos() {
   const { sessao, sair } = useAuth()
   const token = sessao?.token ?? ''
@@ -74,39 +81,54 @@ export default function PainelPedidos() {
         </p>
       )}
       <ul className="lista">
-        {pedidos?.map((pedido) => (
-          <li key={pedido.id}>
-            <div>
-              <strong>Pedido nº {pedido.id}</strong>
-              <Etiqueta situacao={pedido.status} />
-              {pedido.pagoEm && <span className="etiqueta entregue">Pago</span>}
-              <p>
-                {formatarData(pedido.dataPedido)} · {formatarPreco(pedido.valorTotal)}
-              </p>
-              <ItensPedido itens={pedido.itens} />
-              <p>
-                {pedido.cliente.nome} · {pedido.cliente.telefone}
-              </p>
-              <p>Entrega: {pedido.enderecoEntrega}</p>
-              {pedido.bairroEntrega && <p>Bairro: {pedido.bairroEntrega}</p>}
-            </div>
-            <label className="campo">
-              Situação
-              <select
-                aria-label={`Situação do pedido ${pedido.id}`}
-                value={pedido.status}
-                disabled={salvando === pedido.id}
-                onChange={(evento) => void mudar(pedido.id, evento.target.value as Situacao)}
-              >
-                {Object.entries(SITUACOES).map(([valor, nome]) => (
-                  <option key={valor} value={valor}>
-                    {nome}
-                  </option>
-                ))}
-              </select>
-            </label>
-          </li>
-        ))}
+        {pedidos?.map((pedido) => {
+          const proxima = PROXIMA[pedido.status]
+          return (
+            <li key={pedido.id}>
+              <div>
+                <strong>Pedido nº {pedido.id}</strong>
+                <Etiqueta situacao={pedido.status} />
+                {pedido.pagoEm && <span className="etiqueta entregue">Pago</span>}
+                <p>
+                  {formatarData(pedido.dataPedido)} · {formatarPreco(pedido.valorTotal)}
+                </p>
+                <ItensPedido itens={pedido.itens} />
+                <p>
+                  {pedido.cliente.nome} · {pedido.cliente.telefone}
+                </p>
+                <p>Entrega: {pedido.enderecoEntrega}</p>
+                {pedido.bairroEntrega && <p>Bairro: {pedido.bairroEntrega}</p>}
+              </div>
+              <div className="acoes">
+                {proxima && (
+                  <button
+                    type="button"
+                    aria-label={`${proxima.texto}: pedido ${pedido.id}`}
+                    disabled={salvando === pedido.id}
+                    onClick={() => void mudar(pedido.id, proxima.status)}
+                  >
+                    {proxima.texto}
+                  </button>
+                )}
+                <label className="campo">
+                  Situação
+                  <select
+                    aria-label={`Situação do pedido ${pedido.id}`}
+                    value={pedido.status}
+                    disabled={salvando === pedido.id}
+                    onChange={(evento) => void mudar(pedido.id, evento.target.value as Situacao)}
+                  >
+                    {Object.entries(SITUACOES).map(([valor, nome]) => (
+                      <option key={valor} value={valor}>
+                        {nome}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </div>
+            </li>
+          )
+        })}
       </ul>
     </>
   )

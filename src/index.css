@@ -548,6 +548,15 @@ button:disabled {
   background: var(--creme);
 }
 
+.numeros > .urgente {
+  color: #8f1d1d;
+  background: #fde8e6;
+}
+
+.urgente dt {
+  color: inherit;
+}
+
 dt {
   color: var(--texto-suave);
 }

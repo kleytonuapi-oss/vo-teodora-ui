@@ -8,10 +8,12 @@ import {
   buscarAcesso,
   buscarLoja,
   buscarPix,
+  buscarResumo,
   desligarPix,
   enviarFoto,
   ErroApi,
   ligarPix,
+  salvarEstoqueMinimo,
   salvarLoja,
   salvarTaxa,
   type Pix,
@@ -265,6 +267,48 @@ function PagamentoPix({ token }: { token: string }) {
   )
 }
 
+function AvisoDeEstoque({ token }: { token: string }) {
+  const [minimo, setMinimo] = useState<string | null>(null)
+  const [erro, setErro] = useState('')
+  const { aviso, enviando, executar } = useAcao()
+
+  useEffect(() => {
+    buscarResumo(token)
+      .then((resumo) => setMinimo(String(resumo.estoqueMinimo)))
+      .catch((falha: Error) => setErro(falha.message))
+  }, [token])
+
+  function enviar(evento: FormEvent<HTMLFormElement>) {
+    evento.preventDefault()
+    void executar(async () => {
+      await salvarEstoqueMinimo(token, Number(minimo))
+      return 'Aviso de estoque salvo.'
+    })
+  }
+
+  return (
+    <form className="formulario" onSubmit={enviar}>
+      <h2>Aviso de estoque baixo</h2>
+      <p>O painel destaca o produto quando o estoque chega a esta quantidade.</p>
+      {erro && <p role="alert">{erro}</p>}
+      <Campo
+        rotulo="Avisar a partir de (unidades)"
+        name="estoqueMinimo"
+        type="number"
+        min="0"
+        max="9999"
+        step="1"
+        value={minimo ?? ''}
+        onChange={(evento) => setMinimo(evento.target.value)}
+      />
+      <Mensagem aviso={aviso} />
+      <button disabled={enviando || minimo === null}>
+        {enviando ? 'Salvando...' : 'Salvar aviso'}
+      </button>
+    </form>
+  )
+}
+
 function Acesso({ token }: { token: string }) {
   const [email, setEmail] = useState('')
   const { aviso, enviando, executar } = useAcao()
@@ -358,6 +402,7 @@ export default function PainelConfiguracoes() {
           <DadosDaLoja token={token} />
           <div>
             <PagamentoPix token={token} />
+            <AvisoDeEstoque token={token} />
           </div>
           <Acesso token={token} />
         </div>

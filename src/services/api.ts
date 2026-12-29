@@ -62,6 +62,15 @@ export type Relatorio = {
   maisVendidos: { produtoId: number; nome: string; quantidade: number }[]
 }
 
+export type Periodo = { de: string; ate: string }
+
+export type Resumo = {
+  pedidosHoje: number
+  emProducao: number
+  estoqueBaixo: number
+  estoqueMinimo: number
+}
+
 export type NovoPedido = {
   enderecoEntrega: string
   bairroId: number
@@ -164,8 +173,17 @@ export const listarPedidosDaLoja = (token: string) =>
   requisitar<PedidoDaLoja[]>('/painel/pedidos', { token })
 export const alterarSituacao = (token: string, id: number, status: Situacao) =>
   requisitar<unknown>(`/painel/pedidos/${id}`, { metodo: 'PATCH', token, corpo: { status } })
-export const buscarRelatorio = (token: string) =>
-  requisitar<Relatorio>('/painel/relatorio', { token })
+export const buscarResumo = (token: string) => requisitar<Resumo>('/painel/resumo', { token })
+export const salvarEstoqueMinimo = (token: string, estoqueMinimo: number) =>
+  requisitar<unknown>('/configuracoes/estoque', {
+    metodo: 'PUT',
+    token,
+    corpo: { estoqueMinimo },
+  })
+export const buscarRelatorio = (token: string, { de, ate }: Periodo) => {
+  const filtro = new URLSearchParams({ ...(de && { de }), ...(ate && { ate }) })
+  return requisitar<Relatorio>(`/painel/relatorio?${filtro}`, { token })
+}
 export const cadastrar = (corpo: Cadastro) => requisitar<Sessao>('/clientes', { corpo })
 export const entrar = (corpo: { email: string; senha: string }) =>
   requisitar<Sessao>('/login', { corpo })

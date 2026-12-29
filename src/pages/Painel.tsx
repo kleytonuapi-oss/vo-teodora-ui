@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useAuth } from '../auth/contexto'
 import FormularioProduto from '../components/FormularioProduto'
+import ResumoPainel from '../components/ResumoPainel'
 import {
+  buscarResumo,
   criarProduto,
   editarProduto,
   ErroApi,
@@ -9,14 +11,13 @@ import {
   listarProdutos,
   type DadosProduto,
   type Produto,
+  type Resumo,
 } from '../services/api'
 import { formatarPreco } from '../services/formatos'
 
-const ESTOQUE_BAIXO = 5
-
-function situacaoDoEstoque(quantidade: number) {
+function situacaoDoEstoque(quantidade: number, minimo: number) {
   if (quantidade === 0) return 'Esgotado'
-  if (quantidade <= ESTOQUE_BAIXO) return 'Estoque baixo'
+  if (quantidade <= minimo) return 'Estoque baixo'
   return ''
 }
 
@@ -24,18 +25,23 @@ export default function Painel() {
   const { sessao, sair } = useAuth()
   const token = sessao?.token ?? ''
   const [produtos, setProdutos] = useState<Produto[] | null>(null)
+  const [resumo, setResumo] = useState<Resumo | null>(null)
   const [editando, setEditando] = useState<Produto | 'novo' | null>(null)
   const [erro, setErro] = useState('')
 
   const carregar = useCallback(
     () =>
-      listarProdutos()
-        .then((lista) => {
+      Promise.all([listarProdutos(), buscarResumo(token)])
+        .then(([lista, numeros]) => {
           setProdutos(lista)
+          setResumo(numeros)
           setErro('')
         })
-        .catch((falha: Error) => setErro(falha.message)),
-    [],
+        .catch((falha: Error) => {
+          if (falha instanceof ErroApi && falha.status === 401) sair()
+          else setErro(falha.message)
+        }),
+    [token, sair],
   )
 
   useEffect(() => {
@@ -83,6 +89,7 @@ export default function Painel() {
 
   return (
     <>
+      {resumo && <ResumoPainel resumo={resumo} />}
       <div className="titulo">
         <h1>Produtos e estoque</h1>
         <button type="button" onClick={() => setEditando('novo')}>
@@ -95,7 +102,7 @@ export default function Painel() {
 
       <ul className="lista">
         {produtos?.map((produto) => {
-          const situacao = situacaoDoEstoque(produto.qtdEstoque)
+          const situacao = situacaoDoEstoque(produto.qtdEstoque, resumo?.estoqueMinimo ?? 0)
           return (
             <li key={produto.id}>
               <div>
