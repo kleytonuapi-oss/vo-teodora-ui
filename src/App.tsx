@@ -10,6 +10,8 @@ import Conta from './pages/Conta'
 import Entrar from './pages/Entrar'
 import Finalizar from './pages/Finalizar'
 import Painel from './pages/Painel'
+import PainelPedidos from './pages/PainelPedidos'
+import PainelRelatorio from './pages/PainelRelatorio'
 import Pedidos from './pages/Pedidos'
 
 export default function App() {
@@ -31,6 +33,8 @@ export default function App() {
               </Route>
               <Route element={<RotaProtegida perfil="ARTESAO" />}>
                 <Route path="/painel" element={<Painel />} />
+                <Route path="/painel/pedidos" element={<PainelPedidos />} />
+                <Route path="/painel/relatorio" element={<PainelRelatorio />} />
               </Route>
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>

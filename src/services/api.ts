@@ -11,13 +11,24 @@ export type Produto = {
 
 export type DadosProduto = Omit<Produto, 'id' | 'preco'> & { preco: number }
 
+export type Situacao = 'PENDENTE' | 'EM_PRODUCAO' | 'ENTREGUE'
+
 export type Pedido = {
   id: number
   dataPedido: string
-  status: 'PENDENTE' | 'EM_PRODUCAO' | 'ENTREGUE'
+  status: Situacao
   valorTotal: string
   enderecoEntrega: string
   itens: { id: number; quantidade: number; precoUnitario: string; produto: { nome: string } }[]
+}
+
+export type PedidoDaLoja = Pedido & { cliente: { nome: string; telefone: string } }
+
+export type Relatorio = {
+  totalVendido: string
+  pedidos: number
+  porSituacao: Record<Situacao, number>
+  maisVendidos: { produtoId: number; nome: string; quantidade: number }[]
 }
 
 export type NovoPedido = {
@@ -85,6 +96,12 @@ export const excluirProduto = (token: string, id: number) =>
 export const criarPedido = (token: string, corpo: NovoPedido) =>
   requisitar<Pedido>('/pedidos', { token, corpo })
 export const listarPedidos = (token: string) => requisitar<Pedido[]>('/pedidos', { token })
+export const listarPedidosDaLoja = (token: string) =>
+  requisitar<PedidoDaLoja[]>('/painel/pedidos', { token })
+export const alterarSituacao = (token: string, id: number, status: Situacao) =>
+  requisitar<unknown>(`/painel/pedidos/${id}`, { metodo: 'PATCH', token, corpo: { status } })
+export const buscarRelatorio = (token: string) =>
+  requisitar<Relatorio>('/painel/relatorio', { token })
 export const cadastrar = (corpo: Cadastro) => requisitar<Sessao>('/clientes', { corpo })
 export const entrar = (corpo: { email: string; senha: string }) =>
   requisitar<Sessao>('/login', { corpo })

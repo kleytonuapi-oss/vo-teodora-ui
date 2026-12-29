@@ -3,3 +3,9 @@ const dataHora = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyl
 
 export const formatarPreco = (valor: string | number) => real.format(Number(valor))
 export const formatarData = (valor: string) => dataHora.format(new Date(valor))
+
+export const SITUACOES = {
+  PENDENTE: 'Pendente',
+  EM_PRODUCAO: 'Em produção',
+  ENTREGUE: 'Entregue',
+} as const

@@ -95,7 +95,8 @@ button:disabled {
 }
 
 .campo input,
-.campo textarea {
+.campo textarea,
+.campo select {
   width: 100%;
   padding: 10px;
   border: 1px solid #8c7d72;

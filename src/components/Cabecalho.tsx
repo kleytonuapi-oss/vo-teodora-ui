@@ -15,7 +15,13 @@ export default function Cabecalho() {
       </Link>
       <nav>
         {perfil !== 'ARTESAO' && <Link to="/carrinho">Carrinho ({quantidade})</Link>}
-        {perfil === 'ARTESAO' && <Link to="/painel">Painel</Link>}
+        {perfil === 'ARTESAO' && (
+          <>
+            <Link to="/painel">Produtos</Link>
+            <Link to="/painel/pedidos">Pedidos</Link>
+            <Link to="/painel/relatorio">Relatório</Link>
+          </>
+        )}
         {perfil === 'CLIENTE' && (
           <>
             <Link to="/pedidos">Meus pedidos</Link>

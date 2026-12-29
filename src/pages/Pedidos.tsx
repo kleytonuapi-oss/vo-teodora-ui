@@ -1,10 +1,9 @@
 import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { useAuth } from '../auth/contexto'
+import ItensPedido from '../components/ItensPedido'
 import { ErroApi, listarPedidos, type Pedido } from '../services/api'
-import { formatarData, formatarPreco } from '../services/formatos'
-
-const SITUACAO = { PENDENTE: 'Pendente', EM_PRODUCAO: 'Em produção', ENTREGUE: 'Entregue' }
+import { formatarData, formatarPreco, SITUACOES } from '../services/formatos'
 
 export default function Pedidos() {
   const { sessao, sair } = useAuth()
@@ -43,15 +42,9 @@ export default function Pedidos() {
             <div>
               <strong>Pedido nº {pedido.id}</strong>
               <p>
-                {formatarData(pedido.dataPedido)} · {SITUACAO[pedido.status]}
+                {formatarData(pedido.dataPedido)} · {SITUACOES[pedido.status]}
               </p>
-              <ul className="itens">
-                {pedido.itens.map((item) => (
-                  <li key={item.id}>
-                    {item.quantidade} × {item.produto.nome} ({formatarPreco(item.precoUnitario)} cada)
-                  </li>
-                ))}
-              </ul>
+              <ItensPedido itens={pedido.itens} />
               <p>Entrega: {pedido.enderecoEntrega}</p>
             </div>
             <strong>{formatarPreco(pedido.valorTotal)}</strong>
