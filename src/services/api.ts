@@ -14,6 +14,8 @@ export type Produto = {
 
 export type DadosProduto = Omit<Produto, 'id' | 'preco'> & { preco: number }
 
+export type Bairro = { id: number; nome: string }
+
 export type Situacao = 'PENDENTE' | 'EM_PRODUCAO' | 'ENTREGUE'
 
 export type Pedido = {
@@ -22,6 +24,7 @@ export type Pedido = {
   status: Situacao
   valorTotal: string
   enderecoEntrega: string
+  bairroEntrega: string | null
   itens: { id: number; quantidade: number; precoUnitario: string; produto: { nome: string } }[]
 }
 
@@ -36,6 +39,7 @@ export type Relatorio = {
 
 export type NovoPedido = {
   enderecoEntrega: string
+  bairroId: number
   itens: { produtoId: number; quantidade: number }[]
 }
 
@@ -96,6 +100,11 @@ export const editarProduto = (token: string, id: number, corpo: DadosProduto) =>
   requisitar<Produto>(`/produtos/${id}`, { metodo: 'PUT', token, corpo })
 export const excluirProduto = (token: string, id: number) =>
   requisitar<null>(`/produtos/${id}`, { metodo: 'DELETE', token })
+export const listarBairros = () => requisitar<Bairro[]>('/bairros')
+export const criarBairro = (token: string, nome: string) =>
+  requisitar<Bairro>('/bairros', { token, corpo: { nome } })
+export const excluirBairro = (token: string, id: number) =>
+  requisitar<null>(`/bairros/${id}`, { metodo: 'DELETE', token })
 export const criarPedido = (token: string, corpo: NovoPedido) =>
   requisitar<Pedido>('/pedidos', { token, corpo })
 export const listarPedidos = (token: string) => requisitar<Pedido[]>('/pedidos', { token })

@@ -87,6 +87,7 @@ export default function PainelPedidos() {
                 {pedido.cliente.nome} · {pedido.cliente.telefone}
               </p>
               <p>Entrega: {pedido.enderecoEntrega}</p>
+              {pedido.bairroEntrega && <p>Bairro: {pedido.bairroEntrega}</p>}
             </div>
             <label className="campo">
               Situação

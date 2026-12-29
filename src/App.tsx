@@ -12,6 +12,7 @@ import Entrar from './pages/Entrar'
 import Finalizar from './pages/Finalizar'
 import NaoEncontrada from './pages/NaoEncontrada'
 import Painel from './pages/Painel'
+import PainelEntrega from './pages/PainelEntrega'
 import PainelPedidos from './pages/PainelPedidos'
 import PainelRelatorio from './pages/PainelRelatorio'
 import Pedidos from './pages/Pedidos'
@@ -41,6 +42,7 @@ export default function App() {
               <Route element={<RotaProtegida perfil="ARTESAO" />}>
                 <Route path="/painel" element={<Painel />} />
                 <Route path="/painel/pedidos" element={<PainelPedidos />} />
+                <Route path="/painel/entrega" element={<PainelEntrega />} />
                 <Route path="/painel/relatorio" element={<PainelRelatorio />} />
               </Route>
               <Route path="*" element={<NaoEncontrada />} />

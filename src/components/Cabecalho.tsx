@@ -36,6 +36,7 @@ export default function Cabecalho() {
                 Produtos
               </NavLink>
               <NavLink to="/painel/pedidos">Pedidos</NavLink>
+              <NavLink to="/painel/entrega">Entrega</NavLink>
               <NavLink to="/painel/relatorio">Relatório</NavLink>
             </>
           )}

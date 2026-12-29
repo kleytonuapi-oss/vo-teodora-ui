@@ -4,8 +4,10 @@ import { useAuth } from '../auth/contexto'
 import { useCarrinho } from '../carrinho/contexto'
 import { useResumo } from '../carrinho/useResumo'
 import Campo from '../components/Campo'
-import { buscarPerfil, criarPedido, ErroApi } from '../services/api'
+import { buscarPerfil, criarPedido, ErroApi, listarBairros, type Bairro } from '../services/api'
 import { formatarPreco } from '../services/formatos'
+
+const FORA_DA_AREA = 'fora'
 
 export default function Finalizar() {
   const { sessao, sair } = useAuth()
@@ -14,6 +16,8 @@ export default function Finalizar() {
   const { linhas, total, carregando, erro: erroResumo } = useResumo()
   const navegar = useNavigate()
   const [endereco, setEndereco] = useState<string | null>(null)
+  const [bairros, setBairros] = useState<Bairro[] | null>(null)
+  const [bairro, setBairro] = useState('')
   const [erro, setErro] = useState('')
   const [enviando, setEnviando] = useState(false)
 
@@ -26,6 +30,12 @@ export default function Finalizar() {
       })
   }, [token, sair])
 
+  useEffect(() => {
+    listarBairros()
+      .then(setBairros)
+      .catch((falha: Error) => setErro(falha.message))
+  }, [])
+
   async function enviar(evento: FormEvent) {
     evento.preventDefault()
     setErro('')
@@ -33,6 +43,7 @@ export default function Finalizar() {
     try {
       const pedido = await criarPedido(token, {
         enderecoEntrega: endereco ?? '',
+        bairroId: Number(bairro),
         itens: linhas.map(({ produto, quantidade }) => ({ produtoId: produto.id, quantidade })),
       })
       await navegar('/pedidos', { replace: true, state: { pedidoFeito: pedido.id } })
@@ -66,19 +77,47 @@ export default function Finalizar() {
       </ul>
       <p className="total">Total: {formatarPreco(total)}</p>
       <Campo
-        rotulo="Endereço de entrega (rua, número e bairro)"
+        rotulo="Endereço de entrega (rua e número)"
         name="endereco"
         maxLength={255}
         value={endereco ?? ''}
         onChange={(evento) => setEndereco(evento.target.value)}
       />
+      <label className="campo">
+        Bairro
+        <select
+          name="bairro"
+          value={bairro}
+          onChange={(evento) => {
+            setBairro(evento.target.value)
+            setErro('')
+          }}
+          required
+        >
+          <option value="" disabled>
+            Escolha
+          </option>
+          {bairros?.map(({ id, nome }) => (
+            <option key={id} value={id}>
+              {nome}
+            </option>
+          ))}
+          <option value={FORA_DA_AREA}>Outro bairro ou zona rural</option>
+        </select>
+      </label>
+      {bairro === FORA_DA_AREA && (
+        <p role="alert">
+          Não é possível finalizar: a entrega pelo site atende somente os bairros da lista. Para
+          outros locais, combine a entrega com o vendedor.
+        </p>
+      )}
       <p>Entrega grátis em até 24 horas na zona urbana de São João da Serra, PI.</p>
       {erro && (
         <p role="alert">
           {erro} <Link to="/carrinho">Voltar ao carrinho</Link>
         </p>
       )}
-      <button disabled={enviando || endereco === null}>
+      <button disabled={enviando || endereco === null || !bairros || bairro === FORA_DA_AREA}>
         {enviando ? 'Enviando pedido...' : 'Confirmar pedido'}
       </button>
     </form>
