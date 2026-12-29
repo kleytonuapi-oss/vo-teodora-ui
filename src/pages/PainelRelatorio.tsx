@@ -24,11 +24,15 @@ export default function PainelRelatorio() {
   return (
     <>
       <h1>Relatório de vendas</h1>
-      <dl>
-        <dt>Total vendido</dt>
-        <dd className="total">{formatarPreco(relatorio.totalVendido)}</dd>
-        <dt>Pedidos recebidos</dt>
-        <dd>{relatorio.pedidos}</dd>
+      <dl className="numeros">
+        <div>
+          <dt>Total vendido</dt>
+          <dd>{formatarPreco(relatorio.totalVendido)}</dd>
+        </div>
+        <div>
+          <dt>Pedidos recebidos</dt>
+          <dd>{relatorio.pedidos}</dd>
+        </div>
         {Object.entries(SITUACOES).map(([situacao, nome]) => (
           <div key={situacao}>
             <dt>{nome}</dt>

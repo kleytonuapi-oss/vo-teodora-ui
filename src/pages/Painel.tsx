@@ -102,7 +102,7 @@ export default function Painel() {
                 <strong>{produto.nome}</strong>
                 <p>
                   {formatarPreco(produto.preco)} · {produto.qtdEstoque} em estoque
-                  {situacao && <span className="aviso">{situacao}</span>}
+                  {situacao && <span className="etiqueta alerta">{situacao}</span>}
                 </p>
               </div>
               <div className="acoes">

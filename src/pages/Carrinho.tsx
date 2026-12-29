@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { useCarrinho } from '../carrinho/contexto'
 import { useResumo } from '../carrinho/useResumo'
+import Caju from '../components/Caju'
 import { formatarPreco } from '../services/formatos'
 
 export default function Carrinho() {
@@ -11,11 +12,14 @@ export default function Carrinho() {
   if (erro) return <p role="alert">{erro}</p>
   if (linhas.length === 0) {
     return (
-      <>
-        <h1>Carrinho</h1>
-        <p>Seu carrinho está vazio.</p>
-        <Link to="/">Ver produtos</Link>
-      </>
+      <div className="vazio">
+        <Caju />
+        <h1>Seu carrinho está vazio</h1>
+        <p>Escolha um produto do catálogo para começar.</p>
+        <Link to="/" className="botao">
+          Ver produtos
+        </Link>
+      </div>
     )
   }
 

@@ -72,7 +72,7 @@ export default function Finalizar() {
         value={endereco ?? ''}
         onChange={(evento) => setEndereco(evento.target.value)}
       />
-      <p>Entrega grátis em até 24 horas na zona urbana de São João da Serra - PI.</p>
+      <p>Entrega grátis em até 24 horas na zona urbana de São João da Serra, PI.</p>
       {erro && (
         <p role="alert">
           {erro} <Link to="/carrinho">Voltar ao carrinho</Link>

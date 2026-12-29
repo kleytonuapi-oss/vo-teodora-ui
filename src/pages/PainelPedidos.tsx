@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useAuth } from '../auth/contexto'
+import Etiqueta from '../components/Etiqueta'
 import ItensPedido from '../components/ItensPedido'
 import {
   alterarSituacao,
@@ -77,6 +78,7 @@ export default function PainelPedidos() {
           <li key={pedido.id}>
             <div>
               <strong>Pedido nº {pedido.id}</strong>
+              <Etiqueta situacao={pedido.status} />
               <p>
                 {formatarData(pedido.dataPedido)} · {formatarPreco(pedido.valorTotal)}
               </p>

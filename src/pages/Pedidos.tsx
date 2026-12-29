@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { useAuth } from '../auth/contexto'
+import Etiqueta from '../components/Etiqueta'
 import ItensPedido from '../components/ItensPedido'
 import { ErroApi, listarPedidos, type Pedido } from '../services/api'
-import { formatarData, formatarPreco, SITUACOES } from '../services/formatos'
+import { formatarData, formatarPreco } from '../services/formatos'
 
 export default function Pedidos() {
   const { sessao, sair } = useAuth()
@@ -42,7 +43,7 @@ export default function Pedidos() {
             <div>
               <strong>Pedido nº {pedido.id}</strong>
               <p>
-                {formatarData(pedido.dataPedido)} · {SITUACOES[pedido.status]}
+                {formatarData(pedido.dataPedido)} <Etiqueta situacao={pedido.status} />
               </p>
               <ItensPedido itens={pedido.itens} />
               <p>Entrega: {pedido.enderecoEntrega}</p>
