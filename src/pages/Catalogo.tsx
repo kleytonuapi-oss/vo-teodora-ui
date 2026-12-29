@@ -1,11 +1,15 @@
 import { useEffect, useState } from 'react'
+import { useAuth } from '../auth/contexto'
+import { useCarrinho } from '../carrinho/contexto'
 import { listarProdutos, type Produto } from '../services/api'
-
-const moeda = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' })
+import { formatarPreco } from '../services/formatos'
 
 export default function Catalogo() {
+  const { sessao } = useAuth()
+  const { itens, definir } = useCarrinho()
   const [produtos, setProdutos] = useState<Produto[] | null>(null)
   const [erro, setErro] = useState(false)
+  const podeComprar = sessao?.usuario.perfil !== 'ARTESAO'
 
   useEffect(() => {
     listarProdutos()
@@ -23,15 +27,29 @@ export default function Catalogo() {
       {produtos?.length === 0 && <p>Nenhum produto cadastrado.</p>}
 
       <ul className="catalogo">
-        {produtos?.map((produto) => (
-          <li key={produto.id}>
-            {produto.fotoUrl && <img src={produto.fotoUrl} alt={produto.nome} />}
-            <h2>{produto.nome}</h2>
-            <p>{produto.descricao}</p>
-            <strong>{moeda.format(Number(produto.preco))}</strong>
-            {produto.qtdEstoque === 0 && <p>Esgotado</p>}
-          </li>
-        ))}
+        {produtos?.map((produto) => {
+          const noCarrinho = itens.find((item) => item.produtoId === produto.id)?.quantidade ?? 0
+          return (
+            <li key={produto.id}>
+              {produto.fotoUrl && <img src={produto.fotoUrl} alt={produto.nome} />}
+              <h2>{produto.nome}</h2>
+              <p>{produto.descricao}</p>
+              <strong>{formatarPreco(produto.preco)}</strong>
+              {produto.qtdEstoque === 0 && <p>Esgotado</p>}
+              {podeComprar && produto.qtdEstoque > 0 && (
+                <button
+                  type="button"
+                  className="comprar"
+                  aria-label={`Adicionar ${produto.nome} ao carrinho`}
+                  disabled={noCarrinho >= produto.qtdEstoque}
+                  onClick={() => definir(produto.id, noCarrinho + 1)}
+                >
+                  {noCarrinho ? `Adicionar mais (${noCarrinho} no carrinho)` : 'Adicionar ao carrinho'}
+                </button>
+              )}
+            </li>
+          )
+        })}
       </ul>
     </>
   )

@@ -10,9 +10,9 @@ import {
   type DadosProduto,
   type Produto,
 } from '../services/api'
+import { formatarPreco } from '../services/formatos'
 
 const ESTOQUE_BAIXO = 5
-const moeda = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' })
 
 function situacaoDoEstoque(quantidade: number) {
   if (quantidade === 0) return 'Esgotado'
@@ -101,7 +101,7 @@ export default function Painel() {
               <div>
                 <strong>{produto.nome}</strong>
                 <p>
-                  {moeda.format(Number(produto.preco))} · {produto.qtdEstoque} em estoque
+                  {formatarPreco(produto.preco)} · {produto.qtdEstoque} em estoque
                   {situacao && <span className="aviso">{situacao}</span>}
                 </p>
               </div>

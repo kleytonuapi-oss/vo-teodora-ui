@@ -9,9 +9,9 @@ type Auth = {
 
 export const AuthContexto = createContext<Auth | null>(null)
 
-// Página de cada perfil depois do login.
-export function paginaInicial(sessao: Sessao) {
-  return sessao.usuario.perfil === 'ARTESAO' ? '/painel' : '/conta'
+// Página de cada perfil depois do login. O cliente volta para onde estava.
+export function paginaInicial(sessao: Sessao, voltar = '/conta') {
+  return sessao.usuario.perfil === 'ARTESAO' ? '/painel' : voltar
 }
 
 export function useAuth() {

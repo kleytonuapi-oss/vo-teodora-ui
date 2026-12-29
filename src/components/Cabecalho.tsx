@@ -1,8 +1,12 @@
 import { Link } from 'react-router-dom'
 import { useAuth } from '../auth/contexto'
+import { useCarrinho } from '../carrinho/contexto'
 
 export default function Cabecalho() {
   const { sessao, sair } = useAuth()
+  const { itens } = useCarrinho()
+  const perfil = sessao?.usuario.perfil
+  const quantidade = itens.reduce((soma, item) => soma + item.quantidade, 0)
 
   return (
     <header className="cabecalho">
@@ -10,17 +14,18 @@ export default function Cabecalho() {
         Produtos Vó Teodora
       </Link>
       <nav>
-        {sessao ? (
+        {perfil !== 'ARTESAO' && <Link to="/carrinho">Carrinho ({quantidade})</Link>}
+        {perfil === 'ARTESAO' && <Link to="/painel">Painel</Link>}
+        {perfil === 'CLIENTE' && (
           <>
-            {sessao.usuario.perfil === 'ARTESAO' ? (
-              <Link to="/painel">Painel</Link>
-            ) : (
-              <Link to="/conta">Minha conta</Link>
-            )}
-            <button type="button" onClick={sair}>
-              Sair
-            </button>
+            <Link to="/pedidos">Meus pedidos</Link>
+            <Link to="/conta">Minha conta</Link>
           </>
+        )}
+        {sessao ? (
+          <button type="button" onClick={sair}>
+            Sair
+          </button>
         ) : (
           <>
             <Link to="/entrar">Entrar</Link>

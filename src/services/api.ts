@@ -11,6 +11,20 @@ export type Produto = {
 
 export type DadosProduto = Omit<Produto, 'id' | 'preco'> & { preco: number }
 
+export type Pedido = {
+  id: number
+  dataPedido: string
+  status: 'PENDENTE' | 'EM_PRODUCAO' | 'ENTREGUE'
+  valorTotal: string
+  enderecoEntrega: string
+  itens: { id: number; quantidade: number; precoUnitario: string; produto: { nome: string } }[]
+}
+
+export type NovoPedido = {
+  enderecoEntrega: string
+  itens: { produtoId: number; quantidade: number }[]
+}
+
 export type Sessao = {
   token: string
   usuario: { id: number; nome: string; perfil: 'CLIENTE' | 'ARTESAO' }
@@ -68,6 +82,9 @@ export const editarProduto = (token: string, id: number, corpo: DadosProduto) =>
   requisitar<Produto>(`/produtos/${id}`, { metodo: 'PUT', token, corpo })
 export const excluirProduto = (token: string, id: number) =>
   requisitar<null>(`/produtos/${id}`, { metodo: 'DELETE', token })
+export const criarPedido = (token: string, corpo: NovoPedido) =>
+  requisitar<Pedido>('/pedidos', { token, corpo })
+export const listarPedidos = (token: string) => requisitar<Pedido[]>('/pedidos', { token })
 export const cadastrar = (corpo: Cadastro) => requisitar<Sessao>('/clientes', { corpo })
 export const entrar = (corpo: { email: string; senha: string }) =>
   requisitar<Sessao>('/login', { corpo })
