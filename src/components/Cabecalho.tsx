@@ -15,9 +15,7 @@ export default function Cabecalho() {
     <header className="cabecalho">
       <div className="cabecalho-conteudo">
         <Link to="/" className="marca" onClick={() => setAberto(false)}>
-          <span className="selo" aria-hidden="true">
-            VT
-          </span>
+          <img src="/favicon.png" alt="" width={48} height={48} />
           <span>
             Vó Teodora
             <small>Produtos artesanais</small>

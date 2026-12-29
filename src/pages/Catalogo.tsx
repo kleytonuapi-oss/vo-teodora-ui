@@ -43,7 +43,13 @@ export default function Catalogo() {
             Ver produtos
           </a>
         </div>
-        <Caju />
+        <img
+          className="logo"
+          src="/logo.webp"
+          alt="Produtos Vó Teodora, 100% artesanal"
+          width={510}
+          height={560}
+        />
       </section>
 
       <section id="produtos">

@@ -5,6 +5,7 @@ import { useCarrinho } from '../carrinho/contexto'
 import { useResumo } from '../carrinho/useResumo'
 import Campo from '../components/Campo'
 import { buscarPerfil, criarPedido, ErroApi, listarBairros, type Bairro } from '../services/api'
+import { WHATSAPP } from '../services/contato'
 import { formatarPreco } from '../services/formatos'
 
 const FORA_DA_AREA = 'fora'
@@ -108,7 +109,11 @@ export default function Finalizar() {
       {bairro === FORA_DA_AREA && (
         <p role="alert">
           Não é possível finalizar: a entrega pelo site atende somente os bairros da lista. Para
-          outros locais, combine a entrega com o vendedor.
+          outros locais, combine a entrega com o vendedor{' '}
+          <a href={WHATSAPP} target="_blank" rel="noreferrer">
+            pelo WhatsApp
+          </a>
+          .
         </p>
       )}
       <p>Entrega grátis em até 24 horas na zona urbana de São João da Serra, PI.</p>

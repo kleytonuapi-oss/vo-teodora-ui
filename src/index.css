@@ -192,18 +192,6 @@ button:disabled {
   color: var(--laranja);
 }
 
-.selo {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 9999px;
-  font-size: 1rem;
-  color: #fff;
-  background: var(--laranja);
-}
-
 .menu,
 .link-carrinho {
   display: flex;
@@ -283,10 +271,10 @@ button:disabled {
   color: var(--laranja);
 }
 
-.destaque .caju {
+.destaque .logo {
   flex: none;
-  width: 180px;
-  margin-right: 48px;
+  width: 300px;
+  height: auto;
 }
 
 #produtos {
@@ -325,7 +313,7 @@ button:disabled {
   position: relative;
   display: grid;
   place-items: center;
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 1;
   margin: -8px -8px 16px;
   border-radius: 8px;
   overflow: hidden;
@@ -667,8 +655,13 @@ dd {
     line-height: 2.5rem;
   }
 
-  .destaque .caju {
-    display: none;
+  .destaque {
+    flex-direction: column-reverse;
+    gap: 16px;
+  }
+
+  .destaque .logo {
+    width: 180px;
   }
 
   .filtros button {
@@ -711,5 +704,22 @@ dd {
   *::after {
     animation: none !important;
     transition: none !important;
+  }
+}
+
+/* Cursor de caju: a ponta da castanha é o ponto do clique. Campos de texto mantêm o padrão. */
+
+@media (pointer: fine) {
+  html,
+  a,
+  button,
+  button:disabled,
+  .botao,
+  select,
+  label {
+    cursor: url('/cursor.png') 8 4, auto;
+    cursor:
+      image-set(url('/cursor.png') 1x, url('/cursor-2x.png') 2x) 8 4,
+      auto;
   }
 }
