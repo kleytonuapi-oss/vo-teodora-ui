@@ -1,9 +1,12 @@
 const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:3333'
 
+export type Categoria = 'DOCES' | 'CASTANHAS' | 'BEBIDAS'
+
 export type Produto = {
   id: number
   nome: string
   descricao: string
+  categoria: Categoria
   preco: string
   qtdEstoque: number
   fotoUrl: string | null

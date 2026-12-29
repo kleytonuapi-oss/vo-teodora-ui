@@ -4,7 +4,8 @@ import { useAuth } from '../auth/contexto'
 import { useCarrinho } from '../carrinho/contexto'
 import Caju from '../components/Caju'
 import Icone from '../components/Icone'
-import { listarProdutos, type Produto } from '../services/api'
+import { listarProdutos, type Categoria, type Produto } from '../services/api'
+import { CATEGORIAS, filtrarProdutos } from '../services/categorias'
 import { formatarPreco } from '../services/formatos'
 
 export default function Catalogo() {
@@ -12,6 +13,9 @@ export default function Catalogo() {
   const { itens, definir } = useCarrinho()
   const [produtos, setProdutos] = useState<Produto[] | null>(null)
   const [erro, setErro] = useState(false)
+  const [busca, setBusca] = useState('')
+  const [categoria, setCategoria] = useState<Categoria | null>(null)
+  const encontrados = filtrarProdutos(produtos ?? [], busca, categoria)
   const podeComprar = sessao?.usuario.perfil !== 'ARTESAO'
   const total = itens.reduce((soma, item) => soma + item.quantidade, 0)
 
@@ -57,8 +61,50 @@ export default function Catalogo() {
         )}
         {produtos?.length === 0 && <p>Nenhum produto cadastrado.</p>}
 
+        {produtos && produtos.length > 0 && (
+          <div className="filtros" role="search">
+            <label className="campo">
+              Buscar produto
+              <input
+                type="search"
+                placeholder="Ex.: castanha"
+                value={busca}
+                onChange={(evento) => setBusca(evento.target.value)}
+              />
+            </label>
+            <div className="acoes" role="group" aria-label="Categorias">
+              {[{ valor: null, nome: 'Todos' }, ...CATEGORIAS].map(({ valor, nome }) => (
+                <button
+                  key={nome}
+                  type="button"
+                  className={categoria === valor ? undefined : 'secundario'}
+                  aria-pressed={categoria === valor}
+                  onClick={() => setCategoria(valor)}
+                >
+                  {nome}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+        {produtos && produtos.length > 0 && encontrados.length === 0 && (
+          <div className="vazio">
+            <p role="status">Nenhum produto encontrado.</p>
+            <button
+              type="button"
+              className="secundario"
+              onClick={() => {
+                setBusca('')
+                setCategoria(null)
+              }}
+            >
+              Limpar busca
+            </button>
+          </div>
+        )}
+
         <ul className="catalogo">
-          {produtos?.map((produto) => {
+          {encontrados.map((produto) => {
             const noCarrinho = itens.find((item) => item.produtoId === produto.id)?.quantidade ?? 0
             const esgotado = produto.qtdEstoque === 0
             return (

@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
-import type { DadosProduto, Produto } from '../services/api'
+import type { Categoria, DadosProduto, Produto } from '../services/api'
+import { CATEGORIAS } from '../services/categorias'
 import Campo from './Campo'
 
 type Props = {
@@ -22,6 +23,7 @@ export default function FormularioProduto({ produto, aoSalvar, aoCancelar }: Pro
       await aoSalvar({
         nome: texto('nome'),
         descricao: texto('descricao'),
+        categoria: texto('categoria') as Categoria,
         preco: Number(texto('preco')),
         qtdEstoque: Number(texto('qtdEstoque')),
         fotoUrl: texto('fotoUrl') || null,
@@ -45,6 +47,19 @@ export default function FormularioProduto({ produto, aoSalvar, aoCancelar }: Pro
           defaultValue={produto?.descricao}
           required
         />
+      </label>
+      <label className="campo">
+        Categoria
+        <select name="categoria" defaultValue={produto?.categoria ?? ''} required>
+          <option value="" disabled>
+            Escolha
+          </option>
+          {CATEGORIAS.map(({ valor, nome }) => (
+            <option key={valor} value={valor}>
+              {nome}
+            </option>
+          ))}
+        </select>
       </label>
       <Campo
         rotulo="Preço (R$)"

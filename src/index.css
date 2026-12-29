@@ -425,6 +425,21 @@ button:disabled {
   background: #fff;
 }
 
+/* Busca e categorias */
+
+.filtros {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.filtros .campo {
+  flex: 1 1 260px;
+  max-width: 400px;
+}
+
 /* Listas e painéis */
 
 .acoes,
@@ -637,6 +652,10 @@ dd {
 
   .destaque .caju {
     display: none;
+  }
+
+  .filtros button {
+    padding: 8px;
   }
 
   .formulario {
