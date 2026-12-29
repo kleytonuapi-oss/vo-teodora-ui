@@ -4,6 +4,11 @@ Interface da loja de produtos artesanais de caju de São João da Serra - PI. Pr
 
 API: https://github.com/kleytonuapi-oss/vo-teodora-api
 
+## Projeto publicado
+
+- Site: https://vo-teodora-ui.vercel.app
+- API: https://vo-teodora-api.onrender.com/health
+
 ## Tecnologias
 
 React, Vite e TypeScript.
