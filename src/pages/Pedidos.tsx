@@ -47,10 +47,15 @@ export default function Pedidos() {
                 {pedido.pagoEm && <span className="etiqueta entregue">Pago</span>}
               </p>
               <ItensPedido itens={pedido.itens} />
+              {Number(pedido.taxaPix) > 0 && (
+                <p>Taxa do Pix: {formatarPreco(pedido.taxaPix)}</p>
+              )}
               <p>Entrega: {pedido.enderecoEntrega}</p>
             </div>
             <div className="acoes">
-              <strong>{formatarPreco(pedido.valorTotal)}</strong>
+              <strong>
+                {formatarPreco(Number(pedido.valorTotal) + Number(pedido.taxaPix))}
+              </strong>
               {pedido.podePagar && (
                 <Link
                   to={`/pedidos/${pedido.id}/pagamento`}

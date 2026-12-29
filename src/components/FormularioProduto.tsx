@@ -1,7 +1,9 @@
 import { useState, type FormEvent } from 'react'
-import type { Categoria, DadosProduto, Produto } from '../services/api'
+import { useAuth } from '../auth/contexto'
+import { enviarFoto, type Categoria, type DadosProduto, type Produto } from '../services/api'
 import { CATEGORIAS } from '../services/categorias'
 import Campo from './Campo'
+import CampoFoto, { type Foto } from './CampoFoto'
 
 type Props = {
   produto: Produto | null
@@ -10,6 +12,8 @@ type Props = {
 }
 
 export default function FormularioProduto({ produto, aoSalvar, aoCancelar }: Props) {
+  const token = useAuth().sessao?.token ?? ''
+  const [foto, setFoto] = useState<Foto>({ url: produto?.fotoUrl ?? null, arquivo: null })
   const [erro, setErro] = useState('')
   const [salvando, setSalvando] = useState(false)
 
@@ -20,13 +24,19 @@ export default function FormularioProduto({ produto, aoSalvar, aoCancelar }: Pro
     setErro('')
     setSalvando(true)
     try {
+      let fotoUrl = foto.url
+      if (foto.arquivo) {
+        fotoUrl = await enviarFoto(token, foto.arquivo)
+        // Se o produto não for salvo, a nova tentativa reaproveita a foto enviada.
+        setFoto({ url: fotoUrl, arquivo: null })
+      }
       await aoSalvar({
         nome: texto('nome'),
         descricao: texto('descricao'),
         categoria: texto('categoria') as Categoria,
         preco: Number(texto('preco')),
         qtdEstoque: Number(texto('qtdEstoque')),
-        fotoUrl: texto('fotoUrl') || null,
+        fotoUrl,
       })
     } catch (falha) {
       setErro(falha instanceof Error ? falha.message : 'Algo deu errado. Tente novamente.')
@@ -77,14 +87,11 @@ export default function FormularioProduto({ produto, aoSalvar, aoCancelar }: Pro
         step="1"
         defaultValue={produto?.qtdEstoque}
       />
-      <Campo
-        rotulo="Link da foto (opcional)"
-        name="fotoUrl"
-        type="url"
-        placeholder="https://"
-        maxLength={255}
-        required={false}
-        defaultValue={produto?.fotoUrl ?? ''}
+      <CampoFoto
+        rotulo="Foto (opcional)"
+        foto={foto}
+        aoMudar={setFoto}
+        opcoes={{ lado: 800, quadrada: true, tipo: 'image/jpeg' }}
       />
       {erro && <p role="alert">{erro}</p>}
       <div className="acoes">

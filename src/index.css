@@ -184,6 +184,10 @@ button:disabled {
   text-decoration: none;
 }
 
+.marca img {
+  object-fit: contain;
+}
+
 .marca small {
   display: block;
   font-size: 0.75rem;
@@ -579,6 +583,52 @@ dd {
   margin: 32px 0 8px;
   font-size: 1.25rem;
   line-height: 1.75rem;
+}
+
+.opcao {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  font-weight: 500;
+}
+
+.opcao input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  accent-color: var(--laranja);
+}
+
+.previa {
+  max-width: 200px;
+  max-height: 200px;
+  border-radius: 8px;
+}
+
+.campo > button {
+  justify-self: start;
+}
+
+/* Configurações */
+
+.configuracoes,
+.configuracoes > div {
+  display: grid;
+  gap: 24px;
+}
+
+.configuracoes {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr));
+  align-items: start;
+}
+
+.configuracoes .formulario {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 24px;
+  border: 1px solid var(--borda);
 }
 
 /* Pagamento */

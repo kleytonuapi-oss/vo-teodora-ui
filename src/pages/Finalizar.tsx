@@ -4,8 +4,15 @@ import { useAuth } from '../auth/contexto'
 import { useCarrinho } from '../carrinho/contexto'
 import { useResumo } from '../carrinho/useResumo'
 import Campo from '../components/Campo'
-import { buscarPerfil, criarPedido, ErroApi, listarBairros, type Bairro } from '../services/api'
-import { WHATSAPP } from '../services/contato'
+import { useLoja } from '../loja/contexto'
+import {
+  buscarLoja,
+  buscarPerfil,
+  criarPedido,
+  ErroApi,
+  listarBairros,
+  type Bairro,
+} from '../services/api'
 import { formatarPreco } from '../services/formatos'
 
 const FORA_DA_AREA = 'fora'
@@ -15,6 +22,9 @@ export default function Finalizar() {
   const token = sessao?.token ?? ''
   const { esvaziar } = useCarrinho()
   const { linhas, total, carregando, erro: erroResumo } = useResumo()
+  const { loja, atualizar } = useLoja()
+  const { whatsapp, taxaPix } = loja
+  const taxa = Number(taxaPix)
   const navegar = useNavigate()
   const [endereco, setEndereco] = useState<string | null>(null)
   const [bairros, setBairros] = useState<Bairro[] | null>(null)
@@ -32,10 +42,14 @@ export default function Finalizar() {
   }, [token, sair])
 
   useEffect(() => {
-    listarBairros()
-      .then(setBairros)
+    // A taxa pode ter mudado desde que o site foi aberto.
+    Promise.all([listarBairros(), buscarLoja()])
+      .then(([lista, atual]) => {
+        atualizar(atual)
+        setBairros(lista)
+      })
       .catch((falha: Error) => setErro(falha.message))
-  }, [])
+  }, [atualizar])
 
   async function enviar(evento: FormEvent) {
     evento.preventDefault()
@@ -76,7 +90,14 @@ export default function Finalizar() {
           </li>
         ))}
       </ul>
-      <p className="total">Total: {formatarPreco(total)}</p>
+      {taxa > 0 && (
+        <p>
+          Produtos: {formatarPreco(total)}
+          <br />
+          Taxa do Pix: {formatarPreco(taxa)}
+        </p>
+      )}
+      <p className="total">Total: {formatarPreco(total + taxa)}</p>
       <Campo
         rotulo="Endereço de entrega (rua e número)"
         name="endereco"
@@ -109,10 +130,15 @@ export default function Finalizar() {
       {bairro === FORA_DA_AREA && (
         <p role="alert">
           Não é possível finalizar: a entrega pelo site atende somente os bairros da lista. Para
-          outros locais, combine a entrega com o vendedor{' '}
-          <a href={WHATSAPP} target="_blank" rel="noreferrer">
-            pelo WhatsApp
-          </a>
+          outros locais, combine a entrega com o vendedor
+          {whatsapp && (
+            <>
+              {' '}
+              <a href={`https://wa.me/55${whatsapp}`} target="_blank" rel="noreferrer">
+                pelo WhatsApp
+              </a>
+            </>
+          )}
           .
         </p>
       )}

@@ -16,6 +16,22 @@ export type DadosProduto = Omit<Produto, 'id' | 'preco'> & { preco: number }
 
 export type Bairro = { id: number; nome: string }
 
+export type Loja = {
+  whatsapp: string | null
+  instagram: string | null
+  email: string | null
+  logoUrl: string | null
+  taxaPix: string
+}
+
+export type DadosLoja = Pick<Loja, 'logoUrl'> & {
+  whatsapp: string
+  instagram: string
+  email: string
+}
+
+export type Pix = { ativo: boolean; cobrarTaxaPix: boolean; taxaPix: string }
+
 export type Situacao = 'PENDENTE' | 'EM_PRODUCAO' | 'ENTREGUE'
 
 export type Pedido = {
@@ -24,6 +40,7 @@ export type Pedido = {
   status: Situacao
   pagoEm: string | null
   valorTotal: string
+  taxaPix: string
   enderecoEntrega: string
   bairroEntrega: string | null
   itens: { id: number; quantidade: number; precoUnitario: string; produto: { nome: string } }[]
@@ -32,8 +49,8 @@ export type Pedido = {
 export type PedidoDoCliente = Pedido & { podePagar: boolean }
 
 export type Pagamento =
-  | { pago: true; valorTotal: string }
-  | { pago: false; valorTotal: string; qrCode: string; copiaECola: string }
+  | { pago: true; valorTotal: string; taxaPix: string }
+  | { pago: false; valorTotal: string; taxaPix: string; qrCode: string; copiaECola: string }
 
 export type PedidoDaLoja = Pedido & { cliente: { nome: string; telefone: string } }
 
@@ -80,7 +97,8 @@ type Opcoes = { metodo?: string; corpo?: unknown; token?: string }
 
 async function requisitar<T>(rota: string, opcoes: Opcoes = {}) {
   const headers: Record<string, string> = {}
-  if (opcoes.corpo) headers['Content-Type'] = 'application/json'
+  const arquivo = opcoes.corpo instanceof Blob ? opcoes.corpo : null
+  if (opcoes.corpo) headers['Content-Type'] = arquivo?.type ?? 'application/json'
   if (opcoes.token) headers.Authorization = `Bearer ${opcoes.token}`
 
   let resposta: Response
@@ -88,7 +106,7 @@ async function requisitar<T>(rota: string, opcoes: Opcoes = {}) {
     resposta = await fetch(`${API_URL}${rota}`, {
       method: opcoes.metodo ?? (opcoes.corpo ? 'POST' : 'GET'),
       headers,
-      body: opcoes.corpo ? JSON.stringify(opcoes.corpo) : undefined,
+      body: arquivo ?? (opcoes.corpo ? JSON.stringify(opcoes.corpo) : undefined),
     })
   } catch {
     throw new ErroApi(0, 'Sem conexão com o servidor. Tente novamente.')
@@ -101,6 +119,27 @@ async function requisitar<T>(rota: string, opcoes: Opcoes = {}) {
   return dados as T
 }
 
+// As fotos enviadas pelo painel ficam na API; as outras são links completos.
+export const urlDaFoto = (url: string) => (url.startsWith('/fotos/') ? `${API_URL}${url}` : url)
+
+export const enviarFoto = (token: string, corpo: Blob) =>
+  requisitar<{ url: string }>('/fotos', { token, corpo }).then(({ url }) => url)
+export const buscarLoja = () => requisitar<Loja>('/configuracoes')
+export const salvarLoja = (token: string, corpo: DadosLoja) =>
+  requisitar<Loja>('/configuracoes', { metodo: 'PUT', token, corpo })
+export const buscarPix = (token: string) => requisitar<Pix>('/configuracoes/pix', { token })
+export const ligarPix = (token: string, corpo: { chave: string; email: string }) =>
+  requisitar<{ semChavePix: boolean }>('/configuracoes/pix', { metodo: 'PUT', token, corpo })
+export const desligarPix = (token: string) =>
+  requisitar<unknown>('/configuracoes/pix', { metodo: 'DELETE', token })
+export const salvarTaxa = (token: string, corpo: { cobrarTaxaPix: boolean; taxaPix: number }) =>
+  requisitar<unknown>('/configuracoes/taxa', { metodo: 'PUT', token, corpo })
+export const buscarAcesso = (token: string) =>
+  requisitar<{ email: string }>('/painel/acesso', { token })
+export const alterarAcesso = (
+  token: string,
+  corpo: { senhaAtual: string; email: string; novaSenha: string },
+) => requisitar<{ email: string }>('/painel/acesso', { metodo: 'PUT', token, corpo })
 export const listarProdutos = () => requisitar<Produto[]>('/produtos')
 export const criarProduto = (token: string, corpo: DadosProduto) =>
   requisitar<Produto>('/produtos', { token, corpo })

@@ -15,6 +15,8 @@ export default function Pagamento() {
   const [erro, setErro] = useState('')
   const [tentativa, setTentativa] = useState(0)
   const [aviso, setAviso] = useState('')
+  const taxa = Number(dados?.taxaPix ?? 0)
+  const total = Number(dados?.valorTotal ?? 0) + taxa
   const aguardando = dados?.pago === false
 
   useEffect(() => {
@@ -33,7 +35,7 @@ export default function Pagamento() {
       if (document.hidden) return
       consultarPagamento(token, id)
         .then(({ pago }) => {
-          if (pago) setDados((atual) => atual && { pago, valorTotal: atual.valorTotal })
+          if (pago) setDados((atual) => atual && { ...atual, pago })
         })
         .catch((falha: Error) => {
           if (falha instanceof ErroApi && falha.status === 401) sair()
@@ -74,12 +76,13 @@ export default function Pagamento() {
       {!erro && !dados && <p role="status">Gerando o Pix...</p>}
       {dados?.pago && (
         <p role="status" className="sucesso">
-          Pagamento confirmado! Recebemos {formatarPreco(dados.valorTotal)}.
+          Pagamento confirmado! Recebemos {formatarPreco(total)}.
         </p>
       )}
       {dados?.pago === false && (
         <>
-          <p className="total">Total: {formatarPreco(dados.valorTotal)}</p>
+          <p className="total">Total: {formatarPreco(total)}</p>
+          {taxa > 0 && <p>Inclui a taxa do Pix de {formatarPreco(taxa)}.</p>}
           <p>Leia o QR Code no aplicativo do banco ou use o código Pix copia e cola.</p>
           <img
             className="qr-code"

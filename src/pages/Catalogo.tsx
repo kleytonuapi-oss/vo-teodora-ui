@@ -4,12 +4,14 @@ import { useAuth } from '../auth/contexto'
 import { useCarrinho } from '../carrinho/contexto'
 import Caju from '../components/Caju'
 import Icone from '../components/Icone'
-import { listarProdutos, type Categoria, type Produto } from '../services/api'
+import { useLoja } from '../loja/contexto'
+import { listarProdutos, urlDaFoto, type Categoria, type Produto } from '../services/api'
 import { CATEGORIAS, filtrarProdutos } from '../services/categorias'
 import { formatarPreco } from '../services/formatos'
 
 export default function Catalogo() {
   const { sessao } = useAuth()
+  const { logoUrl } = useLoja().loja
   const { itens, definir } = useCarrinho()
   const [produtos, setProdutos] = useState<Produto[] | null>(null)
   const [erro, setErro] = useState(false)
@@ -45,8 +47,8 @@ export default function Catalogo() {
         </div>
         <img
           className="logo"
-          src="/logo.webp"
-          alt="Produtos Vó Teodora, 100% artesanal"
+          src={logoUrl ? urlDaFoto(logoUrl) : '/logo.webp'}
+          alt="Logo da loja Produtos Vó Teodora"
           width={510}
           height={560}
         />
@@ -117,7 +119,7 @@ export default function Catalogo() {
               <li key={produto.id} className={esgotado ? 'esgotado' : undefined}>
                 <div className="foto">
                   {produto.fotoUrl ? (
-                    <img src={produto.fotoUrl} alt={produto.nome} loading="lazy" />
+                    <img src={urlDaFoto(produto.fotoUrl)} alt={produto.nome} loading="lazy" />
                   ) : (
                     <Caju />
                   )}
