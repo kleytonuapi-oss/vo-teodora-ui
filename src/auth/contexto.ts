@@ -9,6 +9,11 @@ type Auth = {
 
 export const AuthContexto = createContext<Auth | null>(null)
 
+// Página de cada perfil depois do login.
+export function paginaInicial(sessao: Sessao) {
+  return sessao.usuario.perfil === 'ARTESAO' ? '/painel' : '/conta'
+}
+
 export function useAuth() {
   const auth = useContext(AuthContexto)
   if (!auth) throw new Error('useAuth deve ser usado dentro de AuthProvider')

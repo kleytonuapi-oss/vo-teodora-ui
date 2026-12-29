@@ -93,7 +93,8 @@ button:disabled {
   gap: 4px;
 }
 
-.campo input {
+.campo input,
+.campo textarea {
   width: 100%;
   padding: 10px;
   border: 1px solid #8c7d72;
@@ -107,4 +108,46 @@ dt {
 
 dd {
   margin: 0 0 12px;
+}
+
+.secundario {
+  color: #8a3b12;
+  background: transparent;
+  box-shadow: inset 0 0 0 1px #8a3b12;
+}
+
+.acoes,
+.titulo,
+.lista li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.titulo,
+.lista li {
+  justify-content: space-between;
+}
+
+.lista {
+  padding: 0;
+  list-style: none;
+}
+
+.lista li {
+  padding: 16px 0;
+  border-bottom: 1px solid #ddd3ca;
+}
+
+.lista p {
+  margin: 4px 0 0;
+}
+
+.aviso {
+  margin-left: 8px;
+  padding: 2px 8px;
+  border-radius: 8px;
+  color: #a11212;
+  background: #fbe9e7;
 }

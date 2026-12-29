@@ -1,5 +1,5 @@
 import { Link, Navigate } from 'react-router-dom'
-import { useAuth } from '../auth/contexto'
+import { paginaInicial, useAuth } from '../auth/contexto'
 import { useEnvio } from '../auth/useEnvio'
 import Campo from '../components/Campo'
 import { cadastrar } from '../services/api'
@@ -7,7 +7,7 @@ import { cadastrar } from '../services/api'
 export default function Cadastro() {
   const { sessao } = useAuth()
   const { erro, enviando, aoEnviar } = useEnvio(cadastrar)
-  if (sessao) return <Navigate to="/conta" replace />
+  if (sessao) return <Navigate to={paginaInicial(sessao)} replace />
 
   return (
     <form className="formulario" onSubmit={aoEnviar}>

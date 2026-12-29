@@ -37,11 +37,7 @@ export default function Conta() {
   return (
     <>
       <h1>Olá, {sessao.usuario.nome}</h1>
-      {sessao.usuario.perfil === 'CLIENTE' ? (
-        <DadosCliente token={sessao.token} />
-      ) : (
-        <p>Você entrou como artesão.</p>
-      )}
+      <DadosCliente token={sessao.token} />
     </>
   )
 }

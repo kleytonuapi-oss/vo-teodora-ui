@@ -1,7 +1,10 @@
 import { Navigate, Outlet } from 'react-router-dom'
-import { useAuth } from '../auth/contexto'
+import { paginaInicial, useAuth } from '../auth/contexto'
+import type { Sessao } from '../services/api'
 
-export default function RotaProtegida() {
+export default function RotaProtegida({ perfil }: { perfil: Sessao['usuario']['perfil'] }) {
   const { sessao } = useAuth()
-  return sessao ? <Outlet /> : <Navigate to="/entrar" replace />
+  if (!sessao) return <Navigate to="/entrar" replace />
+  if (sessao.usuario.perfil !== perfil) return <Navigate to={paginaInicial(sessao)} replace />
+  return <Outlet />
 }

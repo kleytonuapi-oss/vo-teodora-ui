@@ -1,0 +1,83 @@
+import { useState, type FormEvent } from 'react'
+import type { DadosProduto, Produto } from '../services/api'
+import Campo from './Campo'
+
+type Props = {
+  produto: Produto | null
+  aoSalvar: (dados: DadosProduto) => Promise<void>
+  aoCancelar: () => void
+}
+
+export default function FormularioProduto({ produto, aoSalvar, aoCancelar }: Props) {
+  const [erro, setErro] = useState('')
+  const [salvando, setSalvando] = useState(false)
+
+  async function enviar(evento: FormEvent<HTMLFormElement>) {
+    evento.preventDefault()
+    const form = new FormData(evento.currentTarget)
+    const texto = (campo: string) => String(form.get(campo)).trim()
+    setErro('')
+    setSalvando(true)
+    try {
+      await aoSalvar({
+        nome: texto('nome'),
+        descricao: texto('descricao'),
+        preco: Number(texto('preco')),
+        qtdEstoque: Number(texto('qtdEstoque')),
+        fotoUrl: texto('fotoUrl') || null,
+      })
+    } catch (falha) {
+      setErro(falha instanceof Error ? falha.message : 'Algo deu errado. Tente novamente.')
+      setSalvando(false)
+    }
+  }
+
+  return (
+    <form className="formulario" onSubmit={enviar}>
+      <h2>{produto ? 'Editar produto' : 'Novo produto'}</h2>
+      <Campo rotulo="Nome" name="nome" maxLength={100} defaultValue={produto?.nome} autoFocus />
+      <label className="campo">
+        Descrição
+        <textarea
+          name="descricao"
+          rows={3}
+          maxLength={1000}
+          defaultValue={produto?.descricao}
+          required
+        />
+      </label>
+      <Campo
+        rotulo="Preço (R$)"
+        name="preco"
+        type="number"
+        min="0.01"
+        step="0.01"
+        defaultValue={produto?.preco}
+      />
+      <Campo
+        rotulo="Quantidade em estoque"
+        name="qtdEstoque"
+        type="number"
+        min="0"
+        step="1"
+        defaultValue={produto?.qtdEstoque}
+      />
+      <Campo
+        rotulo="Link da foto (opcional)"
+        name="fotoUrl"
+        type="url"
+        placeholder="https://"
+        maxLength={255}
+        required={false}
+        defaultValue={produto?.fotoUrl ?? ''}
+      />
+      {erro && <p role="alert">{erro}</p>}
+      <div className="acoes">
+        <button disabled={salvando}>{salvando ? 'Salvando...' : 'Salvar'}</button>
+        <button type="button" className="secundario" onClick={aoCancelar} disabled={salvando}>
+          Cancelar
+        </button>
+      </div>
+    </form>
+  )
+}

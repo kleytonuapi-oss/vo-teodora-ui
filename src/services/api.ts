@@ -9,6 +9,8 @@ export type Produto = {
   fotoUrl: string | null
 }
 
+export type DadosProduto = Omit<Produto, 'id' | 'preco'> & { preco: number }
+
 export type Sessao = {
   token: string
   usuario: { id: number; nome: string; perfil: 'CLIENTE' | 'ARTESAO' }
@@ -34,7 +36,9 @@ export class ErroApi extends Error {
   }
 }
 
-async function requisitar<T>(rota: string, opcoes: { corpo?: unknown; token?: string } = {}) {
+type Opcoes = { metodo?: string; corpo?: unknown; token?: string }
+
+async function requisitar<T>(rota: string, opcoes: Opcoes = {}) {
   const headers: Record<string, string> = {}
   if (opcoes.corpo) headers['Content-Type'] = 'application/json'
   if (opcoes.token) headers.Authorization = `Bearer ${opcoes.token}`
@@ -42,7 +46,7 @@ async function requisitar<T>(rota: string, opcoes: { corpo?: unknown; token?: st
   let resposta: Response
   try {
     resposta = await fetch(`${API_URL}${rota}`, {
-      method: opcoes.corpo ? 'POST' : 'GET',
+      method: opcoes.metodo ?? (opcoes.corpo ? 'POST' : 'GET'),
       headers,
       body: opcoes.corpo ? JSON.stringify(opcoes.corpo) : undefined,
     })
@@ -58,6 +62,12 @@ async function requisitar<T>(rota: string, opcoes: { corpo?: unknown; token?: st
 }
 
 export const listarProdutos = () => requisitar<Produto[]>('/produtos')
+export const criarProduto = (token: string, corpo: DadosProduto) =>
+  requisitar<Produto>('/produtos', { token, corpo })
+export const editarProduto = (token: string, id: number, corpo: DadosProduto) =>
+  requisitar<Produto>(`/produtos/${id}`, { metodo: 'PUT', token, corpo })
+export const excluirProduto = (token: string, id: number) =>
+  requisitar<null>(`/produtos/${id}`, { metodo: 'DELETE', token })
 export const cadastrar = (corpo: Cadastro) => requisitar<Sessao>('/clientes', { corpo })
 export const entrar = (corpo: { email: string; senha: string }) =>
   requisitar<Sessao>('/login', { corpo })

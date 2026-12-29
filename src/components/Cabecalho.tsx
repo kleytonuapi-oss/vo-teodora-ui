@@ -12,7 +12,11 @@ export default function Cabecalho() {
       <nav>
         {sessao ? (
           <>
-            <Link to="/conta">Minha conta</Link>
+            {sessao.usuario.perfil === 'ARTESAO' ? (
+              <Link to="/painel">Painel</Link>
+            ) : (
+              <Link to="/conta">Minha conta</Link>
+            )}
             <button type="button" onClick={sair}>
               Sair
             </button>
